@@ -1,0 +1,9 @@
+node_modules/
+.env
+npm-debug.log*
+
+# Isi folder uploads tidak ikut ke Git, tapi foldernya tetap ada lewat .gitkeep
+uploads/*
+!uploads/.gitkeep
+
+.DS_Store

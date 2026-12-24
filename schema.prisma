@@ -1,0 +1,63 @@
+// Kopi Nusantara - Schema Week 3
+// Week 2 : Region (1) ──< (N) CoffeeBean
+// Week 3 : User   (1) ──< (N) CoffeeBean   <- relasi kepemilikan (ownership) baru
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+enum RoastLevel {
+  LIGHT
+  MEDIUM
+  DARK
+}
+
+model User {
+  id        Int          @id @default(autoincrement())
+  name      String       @db.VarChar(100)
+  email     String       @unique @db.VarChar(150)
+  password  String       @db.VarChar(255) // hasil hash bcrypt, TIDAK PERNAH plaintext
+  createdAt DateTime     @default(now())
+  updatedAt DateTime     @updatedAt
+  beans     CoffeeBean[]
+
+  @@map("users")
+}
+
+model Region {
+  id        Int          @id @default(autoincrement())
+  name      String       @unique @db.VarChar(100)
+  island    String?      @db.VarChar(100)
+  createdAt DateTime     @default(now())
+  beans     CoffeeBean[]
+
+  @@map("regions")
+}
+
+model CoffeeBean {
+  id          Int        @id @default(autoincrement())
+  name        String     @db.VarChar(100)
+  price       Int // harga per 250 gram, dalam Rupiah
+  roastLevel  RoastLevel @default(MEDIUM)
+  flavorNotes String?    @db.VarChar(255)
+  description String?    @db.Text
+  image       String?    @db.VarChar(255) // hanya NAMA FILE, bukan path penuh
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+
+  regionId Int
+  region   Region @relation(fields: [regionId], references: [id])
+
+  // Pemilik data. Cascade: kalau user dihapus, bean miliknya ikut terhapus.
+  userId Int
+  user   User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([regionId])
+  @@index([userId])
+  @@map("coffee_beans")
+}
